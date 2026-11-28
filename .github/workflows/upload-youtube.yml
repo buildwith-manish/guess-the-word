@@ -91,11 +91,14 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          VIDEO_FILE: video/${{ inputs.video_name }}.mp4
           YT_TITLE: ${{ inputs.title }}
           YT_DESCRIPTION: ${{ inputs.description }}
           YT_KEYWORDS: ${{ inputs.keywords }}
           YT_PRIVACY: ${{ inputs.privacy }}
           YT_KIDS: ${{ inputs.made_for_kids }}
           YT_CATEGORY: ${{ inputs.category_id }}
-        run: python3 scripts/youtube_upload.py
+        run: |
+          # render-video saves final.mp4 inside the artifact (final-video-<comp>), so find the mp4 instead of guessing its name
+          export VIDEO_FILE="$(find video -type f -name '*.mp4' | head -n 1)"
+          echo "video file: $VIDEO_FILE"
+          python3 scripts/youtube_upload.py
